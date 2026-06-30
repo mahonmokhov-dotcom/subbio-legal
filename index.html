@@ -3,76 +3,321 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Subbio — Take control of your subscriptions</title>
+  <title>Subbio — Stop overpaying for subscriptions</title>
   <meta name="description" content="Subbio tracks every subscription, reminds you before each charge, and lets AI cancel, negotiate discounts, and find cheaper alternatives." />
-  <link rel="stylesheet" href="style.css" />
+  <meta property="og:title" content="Subbio — Stop overpaying for subscriptions" />
+  <meta property="og:description" content="Track every subscription. Let AI cancel, negotiate discounts, and find cheaper alternatives." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --green:#b5f46f; --green-2:#9ee84f; --green-dark:#083d00;
+      --ink:#0f1115; --ink-2:rgba(15,17,21,.62); --ink-3:rgba(15,17,21,.4);
+      --bg:#ffffff; --surface:#f5f7f3; --surface-2:#eef2ea;
+      --border:rgba(15,17,21,.08); --blue:#0a84ff;
+      --radius:22px; --max:1120px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+    .eyebrow{display:inline-block;font-weight:700;font-size:13px;letter-spacing:.08em;
+      text-transform:uppercase;color:var(--green-dark);background:var(--green);
+      padding:6px 12px;border-radius:999px}
+
+    /* nav */
+    .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.7);
+      backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+      border-bottom:1px solid var(--border)}
+    .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}
+    .brand .logo{width:34px;height:34px;border-radius:10px;background:var(--green);
+      display:grid;place-items:center;color:var(--green-dark);font-weight:900;font-style:italic;font-size:18px;
+      box-shadow:0 4px 14px rgba(158,232,79,.5)}
+    .nav nav a{color:var(--ink-2);font-weight:500;font-size:15px;margin-left:26px;transition:color .15s}
+    .nav nav a:hover{color:var(--ink)}
+    .nav .btn{margin-left:26px}
+    .btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:var(--green-dark);
+      font-weight:700;font-size:15px;padding:11px 20px;border-radius:999px;border:1px solid rgba(27,101,52,.14);
+      transition:transform .15s, box-shadow .15s, filter .15s}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(158,232,79,.45);filter:brightness(.99)}
+    .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+    .btn.ghost:hover{box-shadow:0 8px 20px rgba(0,0,0,.06)}
+
+    /* hero */
+    .hero{position:relative;overflow:hidden;padding:64px 0 40px}
+    .hero::before{content:"";position:absolute;inset:-200px 0 auto -200px;height:680px;z-index:0;
+      background:radial-gradient(620px 420px at 15% 20%, rgba(181,244,111,.55), transparent 60%),
+                 radial-gradient(560px 460px at 90% 0%, rgba(10,132,255,.10), transparent 55%);
+      filter:blur(8px)}
+    .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;
+      gap:40px;align-items:center}
+    .hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.025em;margin:18px 0 18px;font-weight:800}
+    .hero h1 .hl{background:linear-gradient(180deg, transparent 62%, var(--green) 62%);padding:0 .06em}
+    .hero p.sub{font-size:19px;color:var(--ink-2);max-width:520px;margin:0 0 28px}
+    .hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+    .hero .trust{margin-top:22px;color:var(--ink-3);font-size:14px;display:flex;align-items:center;gap:8px}
+
+    /* phone mock */
+    .phone{justify-self:center;width:300px;height:610px;border-radius:46px;background:#0b0d10;
+      padding:11px;box-shadow:0 40px 90px rgba(15,17,21,.28),0 8px 24px rgba(15,17,21,.12);
+      position:relative}
+    .phone .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#f4f6f2;position:relative}
+    .phone .notch{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:104px;height:30px;
+      background:#0b0d10;border-radius:18px;z-index:3}
+    .scr-top{padding:22px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+    .scr-logo{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;
+      color:var(--green-dark);font-weight:900;font-style:italic;font-size:20px}
+    .limit-pill{display:flex;align-items:center;gap:8px;background:var(--green);color:var(--green-dark);
+      font-weight:700;font-size:13px;padding:7px 7px 7px 14px;border-radius:999px}
+    .limit-pill b{background:var(--green-dark);color:#fff;border-radius:999px;padding:3px 9px;font-size:12px}
+    .scr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px}
+    .scr-card{background:#fff;border-radius:20px;padding:14px;min-height:120px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+    .scr-card .ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:24px}
+    .scr-card h4{margin:0 0 3px;font-size:15px;font-weight:700}
+    .scr-card p{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.35}
+    .ci.g{background:rgba(51,208,79,.14)} .ci.b{background:rgba(46,153,253,.14)}
+    .ci.r{background:rgba(251,46,23,.12)} .ci.p{background:rgba(171,68,238,.14)}
+    .scr-tabs{position:absolute;left:14px;right:14px;bottom:14px;height:58px;background:rgba(255,255,255,.86);
+      backdrop-filter:blur(10px);border-radius:26px;display:flex;align-items:center;justify-content:space-around;
+      box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    .scr-tabs span{font-size:11px;color:var(--ink-3);text-align:center}
+    .scr-tabs span.on{color:var(--ink);font-weight:600}
+    .scr-tabs span i{display:block;font-size:17px;font-style:normal;margin-bottom:2px}
+
+    /* logos strip */
+    .logos{padding:14px 0 40px;text-align:center}
+    .logos p{color:var(--ink-3);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 16px;font-weight:600}
+    .logos .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    .logos .chip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);
+      border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;color:var(--ink-2)}
+    .logos .chip .d{width:18px;height:18px;border-radius:6px;display:inline-block}
+
+    /* section */
+    section.block{padding:72px 0}
+    .head{max-width:620px;margin:0 auto 44px;text-align:center}
+    .head h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;margin:14px 0 10px;font-weight:800}
+    .head p{color:var(--ink-2);font-size:18px;margin:0}
+
+    /* features */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .feature{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;
+      transition:transform .18s, box-shadow .18s}
+    .feature:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(15,17,21,.07)}
+    .feature .fi{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;margin-bottom:16px}
+    .feature h3{margin:0 0 7px;font-size:19px;font-weight:700}
+    .feature p{margin:0;color:var(--ink-2);font-size:15px}
+
+    /* steps */
+    .steps-wrap{background:var(--green-dark);border-radius:32px;color:#eaffd6;padding:54px 40px;
+      position:relative;overflow:hidden}
+    .steps-wrap::after{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;
+      background:radial-gradient(circle, rgba(181,244,111,.35), transparent 65%)}
+    .steps-wrap .head h2{color:#fff}
+    .steps-wrap .head p{color:rgba(234,255,214,.75)}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;position:relative;z-index:1}
+    .step{background:rgba(255,255,255,.06);border:1px solid rgba(181,244,111,.2);border-radius:20px;padding:24px}
+    .step .n{width:36px;height:36px;border-radius:11px;background:var(--green);color:var(--green-dark);
+      font-weight:800;display:grid;place-items:center;margin-bottom:14px;font-size:16px}
+    .step h3{margin:0 0 6px;color:#fff;font-size:18px}
+    .step p{margin:0;color:rgba(234,255,214,.8);font-size:14.5px}
+
+    /* pricing */
+    .price-card{max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:28px;
+      padding:36px;box-shadow:0 24px 60px rgba(15,17,21,.08);text-align:center}
+    .price-card .badge{display:inline-block;background:var(--green);color:var(--green-dark);font-weight:700;
+      font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:14px}
+    .price-card .amount{font-size:46px;font-weight:800;letter-spacing:-.02em}
+    .price-card .amount small{font-size:18px;font-weight:600;color:var(--ink-3)}
+    .price-card ul{list-style:none;padding:0;margin:22px 0;text-align:left;display:inline-block}
+    .price-card li{display:flex;align-items:flex-start;gap:10px;margin:10px 0;font-size:16px}
+    .price-card li .ok{flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:var(--green-dark);
+      display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:1px}
+    .price-card .fine{color:var(--ink-3);font-size:12.5px;margin-top:14px}
+
+    /* cta */
+    .cta-band{text-align:center}
+    .cta-band h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.02em;margin:0 0 22px;font-weight:800}
+
+    /* footer */
+    footer{border-top:1px solid var(--border);padding:34px 0;margin-top:40px}
+    footer .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+      color:var(--ink-3);font-size:14px}
+    footer a{color:var(--ink-2);margin-left:18px}
+    footer a:hover{color:var(--ink)}
+
+    @media (max-width:900px){
+      .hero .wrap{grid-template-columns:1fr;text-align:center}
+      .hero p.sub{margin-left:auto;margin-right:auto}
+      .hero .actions{justify-content:center}
+      .hero .trust{justify-content:center}
+      .features{grid-template-columns:1fr 1fr}
+      .steps{grid-template-columns:1fr}
+    }
+    @media (max-width:600px){
+      .features{grid-template-columns:1fr}
+      .nav nav{display:none}
+      .steps-wrap{padding:40px 22px}
+    }
+  </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="nav">
     <div class="wrap">
-      <a class="brand" href="index.html">
-        <span class="logo">S</span>
-        Subbio
-      </a>
-      <nav class="nav">
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-        <a href="mailto:mahonmokhov@gmail.com">Support</a>
+      <a class="brand" href="index.html"><span class="logo">S</span>Subbio</a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a class="btn" href="#download">Get the app</a>
       </nav>
     </div>
   </header>
 
   <main>
+    <!-- HERO -->
     <section class="hero">
       <div class="wrap">
-        <h1>You're probably overpaying right now</h1>
-        <p>
-          Subbio keeps every subscription in one place, reminds you before
-          each charge, and lets AI handle cancellations, negotiate discounts,
-          and find cheaper alternatives — so you stop paying for things you
-          forgot about.
-        </p>
-        <a class="cta" href="#">Download on the App Store</a>
+        <div>
+          <span class="eyebrow">Subscription manager + AI</span>
+          <h1>Stop paying for things you <span class="hl">forgot about</span></h1>
+          <p class="sub">
+            Subbio keeps every subscription in one place, reminds you before each
+            charge, and lets AI cancel, negotiate discounts, and find cheaper
+            alternatives — automatically.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#download"> Download on the App Store</a>
+            <a class="btn ghost" href="#how">See how it works</a>
+          </div>
+          <div class="trust">🔒 Privacy-first · your data stays in your iCloud</div>
+        </div>
+
+        <!-- phone mockup of the Help screen -->
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="scr-top">
+              <div class="scr-logo">S</div>
+              <div class="limit-pill">Your limit <b>60/60</b></div>
+            </div>
+            <div class="scr-grid">
+              <div class="scr-card"><div class="ci g">🏷️</div><h4>Get discount</h4><p>A retention email in 30 seconds</p></div>
+              <div class="scr-card"><div class="ci b">✂️</div><h4>Cut costs</h4><p>We'll find what to cut</p></div>
+              <div class="scr-card"><div class="ci r">🚫</div><h4>Cancel sub</h4><p>Step-by-step, no dark patterns</p></div>
+              <div class="scr-card"><div class="ci p">🔄</div><h4>Find alternative</h4><p>Cheaper or better alternatives</p></div>
+            </div>
+            <div class="scr-tabs">
+              <span><i>🏠</i>Home</span>
+              <span><i>📅</i>Calendar</span>
+              <span class="on"><i>📄</i>Help</span>
+              <span><i>⚙️</i>Settings</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="wrap">
-      <div class="features">
-        <div class="card">
-          <div class="ico">📅</div>
-          <h3>Track everything</h3>
-          <p>All your subscriptions, renewal dates and monthly total in one clear view.</p>
+    <!-- LOGOS -->
+    <section class="logos">
+      <div class="wrap">
+        <p>Works with the subscriptions you already pay for</p>
+        <div class="row">
+          <span class="chip"><span class="d" style="background:#e50914"></span>Netflix</span>
+          <span class="chip"><span class="d" style="background:#1db954"></span>Spotify</span>
+          <span class="chip"><span class="d" style="background:#000"></span>ChatGPT</span>
+          <span class="chip"><span class="d" style="background:#0b84ff"></span>Disney+</span>
+          <span class="chip"><span class="d" style="background:#0f9d58"></span>Xbox</span>
+          <span class="chip"><span class="d" style="background:#cc6128"></span>Claude</span>
+          <span class="chip"><span class="d" style="background:#0061ff"></span>Dropbox</span>
+          <span class="chip"><span class="d" style="background:#f24e1e"></span>Figma</span>
         </div>
-        <div class="card">
-          <div class="ico">🔔</div>
-          <h3>Never get surprised</h3>
-          <p>Get a heads-up before every charge so a renewal never catches you off guard.</p>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="block" id="features">
+      <div class="wrap">
+        <div class="head">
+          <span class="eyebrow">Everything in one app</span>
+          <h2>Track it. Trim it. Cancel it.</h2>
+          <p>Six tools that turn “I should really look at my subscriptions” into one tap.</p>
         </div>
-        <div class="card">
-          <div class="ico">💸</div>
-          <h3>Get a discount</h3>
-          <p>AI drafts the perfect retention message in seconds — no awkward conversations.</p>
+        <div class="features">
+          <div class="feature"><div class="fi" style="background:rgba(51,208,79,.14)">📅</div>
+            <h3>Track everything</h3><p>All your subscriptions, renewal dates and monthly total in one clear view.</p></div>
+          <div class="feature"><div class="fi" style="background:rgba(46,153,253,.14)">🔔</div>
+            <h3>Never get surprised</h3><p>A heads-up before every charge, so a renewal never catches you off guard.</p></div>
+          <div class="feature"><div class="fi" style="background:rgba(181,244,111,.45)">💸</div>
+            <h3>Get a discount</h3><p>AI drafts the perfect retention message in seconds — no awkward conversations.</p></div>
+          <div class="feature"><div class="fi" style="background:rgba(251,46,23,.12)">🚫</div>
+            <h3>Cancel, no tricks</h3><p>A step-by-step guide to cancel any service, even when companies make it hard.</p></div>
+          <div class="feature"><div class="fi" style="background:rgba(46,153,253,.14)">✂️</div>
+            <h3>Cut costs</h3><p>Tell AI what you can't live without — it audits the rest and shows what to cut.</p></div>
+          <div class="feature"><div class="fi" style="background:rgba(171,68,238,.14)">🔄</div>
+            <h3>Find alternatives</h3><p>Discover cheaper or better services, ranked by what actually matters to you.</p></div>
         </div>
-        <div class="card">
-          <div class="ico">🚫</div>
-          <h3>Cancel without dark patterns</h3>
-          <p>A step-by-step guide to cancel any service, even when companies make it hard.</p>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section class="block" id="how">
+      <div class="wrap">
+        <div class="steps-wrap">
+          <div class="head">
+            <h2>How it works</h2>
+            <p>From “where is my money going” to “handled” in three steps.</p>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="n">1</div><h3>Add your subscriptions</h3>
+              <p>Pick from the library or let Subbio detect recurring charges from your notifications — you confirm each one.</p></div>
+            <div class="step"><div class="n">2</div><h3>Pick what to do</h3>
+              <p>Choose a subscription and a goal: get a discount, cancel, cut costs, or find an alternative.</p></div>
+            <div class="step"><div class="n">3</div><h3>Let AI handle it</h3>
+              <p>Subbio generates the message, the cancellation guide, or the comparison — ready to copy and send.</p></div>
+          </div>
         </div>
-        <div class="card">
-          <div class="ico">✂️</div>
-          <h3>Cut costs</h3>
-          <p>Tell the AI what you can't live without — it audits the rest and shows what to cut.</p>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="block" id="pricing">
+      <div class="wrap">
+        <div class="head">
+          <span class="eyebrow">Simple pricing</span>
+          <h2>Subbio Pro</h2>
+          <p>Tracking is free. Unlock the AI tools with Pro.</p>
         </div>
-        <div class="card">
-          <div class="ico">🔄</div>
-          <h3>Find alternatives</h3>
-          <p>Discover cheaper or better services, ranked by what actually matters to you.</p>
+        <div class="price-card">
+          <span class="badge">Save 87% · 7-day free trial</span>
+          <div class="amount">$19.99<small> / year</small></div>
+          <ul>
+            <li><span class="ok">✓</span> 60 AI generations every month</li>
+            <li><span class="ok">✓</span> Get discounts, cancel, cut costs, find alternatives</li>
+            <li><span class="ok">✓</span> Unlimited subscription tracking &amp; reminders</li>
+            <li><span class="ok">✓</span> Cancel anytime in Settings</li>
+          </ul>
+          <div><a class="btn" href="#download" style="width:100%;justify-content:center">Start 7-day free trial</a></div>
+          <p class="fine">Also available weekly at $2.99/week. Billed through the App Store.
+            <a href="terms.html" style="color:var(--ink-2);text-decoration:underline">Terms</a> ·
+            <a href="privacy.html" style="color:var(--ink-2);text-decoration:underline">Privacy</a></p>
         </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="block cta-band" id="download">
+      <div class="wrap">
+        <h2>Take back control of your money</h2>
+        <a class="btn" href="#" style="font-size:17px;padding:15px 30px"> Download on the App Store</a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer>
     <div class="wrap">
       <span>© 2026 Subbio. All rights reserved.</span>
       <span>
