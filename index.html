@@ -65,9 +65,8 @@
     .phone{justify-self:center;width:300px;height:610px;border-radius:46px;background:#0b0d10;
       padding:11px;box-shadow:0 40px 90px rgba(15,17,21,.28),0 8px 24px rgba(15,17,21,.12);
       position:relative}
-    .phone .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#f4f6f2;position:relative}
-    .phone .notch{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:104px;height:30px;
-      background:#0b0d10;border-radius:18px;z-index:3}
+    .phone .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#eef0ec;position:relative}
+    .phone .screen img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
     .scr-top{padding:22px 18px 10px;display:flex;align-items:center;justify-content:space-between}
     .scr-logo{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;
       color:var(--green-dark);font-weight:900;font-style:italic;font-size:20px}
@@ -196,26 +195,10 @@
           <div class="trust">🔒 Privacy-first · your data stays in your iCloud</div>
         </div>
 
-        <!-- phone mockup of the Help screen -->
-        <div class="phone" aria-hidden="true">
-          <div class="notch"></div>
+        <!-- real app screen in a device frame -->
+        <div class="phone">
           <div class="screen">
-            <div class="scr-top">
-              <div class="scr-logo">S</div>
-              <div class="limit-pill">Your limit <b>60/60</b></div>
-            </div>
-            <div class="scr-grid">
-              <div class="scr-card"><div class="ci g">🏷️</div><h4>Get discount</h4><p>A retention email in 30 seconds</p></div>
-              <div class="scr-card"><div class="ci b">✂️</div><h4>Cut costs</h4><p>We'll find what to cut</p></div>
-              <div class="scr-card"><div class="ci r">🚫</div><h4>Cancel sub</h4><p>Step-by-step, no dark patterns</p></div>
-              <div class="scr-card"><div class="ci p">🔄</div><h4>Find alternative</h4><p>Cheaper or better alternatives</p></div>
-            </div>
-            <div class="scr-tabs">
-              <span><i>🏠</i>Home</span>
-              <span><i>📅</i>Calendar</span>
-              <span class="on"><i>📄</i>Help</span>
-              <span><i>⚙️</i>Settings</span>
-            </div>
+            <img src="app-home.png" alt="Subbio app — your subscriptions and upcoming payments" />
           </div>
         </div>
       </div>
